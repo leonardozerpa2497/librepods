@@ -45,6 +45,8 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.VideoView
+import android.widget.ImageView
+import me.kavishdevar.librepods.data.AirPodsBase
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.data.AirPodsNotifications
 import me.kavishdevar.librepods.data.Battery
@@ -130,7 +132,11 @@ class PopupWindow(
     }
 
     @SuppressLint("InlinedApi", "SetTextI18s")
-    fun open(name: String = "AirPods Pro", batteryNotification: AirPodsNotifications.BatteryNotification) {
+    fun open(
+        name: String = "AirPods Pro",
+        batteryNotification: AirPodsNotifications.BatteryNotification,
+        model: AirPodsBase? = null
+    ) {
         try {
             if (mView.windowToken == null && mView.parent == null && !isClosing) {
                 mView.findViewById<TextView>(R.id.name).text = name
@@ -138,12 +144,20 @@ class PopupWindow(
                 updateBatteryStatus(batteryNotification)
 
                 val vid = mView.findViewById<VideoView>(R.id.video)
-                vid.setAudioFocusRequest(AudioManager.AUDIOFOCUS_NONE)
-                vid.setVideoPath("android.resource://me.kavishdevar.librepods/" + R.raw.connected)
-                vid.resolveAdjustedSize(vid.width, vid.height)
-                vid.start()
-                vid.setOnCompletionListener {
+                // the bundled video shows AirPods Pro; other models get their own still artwork
+                if (model != null && !model.name.startsWith("AirPods Pro")) {
+                    vid.visibility = View.GONE
+                    mView.findViewById<ImageView>(R.id.art_buds).setImageResource(model.budsRes)
+                    mView.findViewById<ImageView>(R.id.art_case).setImageResource(model.caseRes)
+                    mView.findViewById<View>(R.id.art_row).visibility = View.VISIBLE
+                } else {
+                    vid.setAudioFocusRequest(AudioManager.AUDIOFOCUS_NONE)
+                    vid.setVideoPath("android.resource://me.kavishdevar.librepods/" + R.raw.connected)
+                    vid.resolveAdjustedSize(vid.width, vid.height)
                     vid.start()
+                    vid.setOnCompletionListener {
+                        vid.start()
+                    }
                 }
 
                 try {
@@ -221,7 +235,7 @@ class PopupWindow(
 
         batteryLeftText.text = batteryList.find { it.component == BatteryComponent.LEFT }?.let {
             if (it.status != BatteryStatus.DISCONNECTED) {
-                "\uDBC3\uDC8E    ${it.level}%"
+                "\uDBC3\uDC8E  ${it.level}%"
             } else {
                 ""
             }
@@ -229,7 +243,7 @@ class PopupWindow(
 
         batteryRightText.text = batteryList.find { it.component == BatteryComponent.RIGHT }?.let {
             if (it.status != BatteryStatus.DISCONNECTED) {
-                "\uDBC3\uDC8D    ${it.level}%"
+                "\uDBC3\uDC8D  ${it.level}%"
             } else {
                 ""
             }
@@ -237,7 +251,7 @@ class PopupWindow(
 
         batteryCaseText.text = batteryList.find { it.component == BatteryComponent.CASE }?.let {
             if (it.status != BatteryStatus.DISCONNECTED) {
-                "\uDBC3\uDE6C    ${it.level}%"
+                "\uDBC3\uDE6C  ${it.level}%"
             } else {
                 ""
             }

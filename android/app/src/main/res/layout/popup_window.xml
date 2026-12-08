@@ -52,9 +52,34 @@
         android:src="@raw/connected"
         tools:ignore="HardcodedText" />
 
+    <!-- Still artwork of the connected model; shown instead of the AirPods Pro video for other models -->
+    <LinearLayout
+        android:id="@+id/art_row"
+        android:layout_width="match_parent"
+        android:layout_height="132dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <ImageView
+            android:id="@+id/art_buds"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
+        <ImageView
+            android:id="@+id/art_case"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
+    </LinearLayout>
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:paddingBottom="32dp"
         android:orientation="horizontal">
 
         <!-- Left Half -->

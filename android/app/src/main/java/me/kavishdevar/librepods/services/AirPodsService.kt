@@ -1689,7 +1689,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             return
         }
         val popupWindow = PopupWindow(service.applicationContext)
-        popupWindow.open(name, batteryNotification)
+        popupWindow.open(name, batteryNotification, airpodsInstance?.model)
         popupShown = true
     }
 
