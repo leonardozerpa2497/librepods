@@ -108,6 +108,7 @@ import me.kavishdevar.librepods.presentation.overlays.IslandWindow
 import me.kavishdevar.librepods.presentation.overlays.PopupWindow
 import me.kavishdevar.librepods.presentation.widgets.BatteryWidget
 import me.kavishdevar.librepods.presentation.widgets.NoiseControlWidget
+import me.kavishdevar.librepods.data.AirPodsBase
 import me.kavishdevar.librepods.utils.GestureDetector
 import me.kavishdevar.librepods.utils.BluetoothCryptography
 import me.kavishdevar.librepods.utils.HeadTracking
@@ -1677,6 +1678,10 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
 
     var popupShown = false
+    /** Model of the AirPods in use; falls back to the last saved model number before the device info arrives. */
+    fun currentModel(): AirPodsBase? =
+        airpodsInstance?.model ?: AirPodsModels.getModelByModelNumber(config.airpodsModelNumber)
+
     fun showPopup(service: Service, name: String) {
         if (!sharedPreferences.getBoolean("show_bottom_sheet_popup", true)) {
             return
@@ -1689,7 +1694,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             return
         }
         val popupWindow = PopupWindow(service.applicationContext)
-        popupWindow.open(name, batteryNotification, airpodsInstance?.model)
+        popupWindow.open(name, batteryNotification, currentModel())
         popupShown = true
     }
 

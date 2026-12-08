@@ -4,11 +4,11 @@
     android:id="@+id/island_window_layout"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="16dp"
+    android:layout_margin="12dp"
     android:background="@drawable/island_background"
     android:elevation="4dp"
     android:gravity="center"
-    android:minHeight="115dp"
+    android:minHeight="60dp"
     android:orientation="horizontal"
     android:outlineAmbientShadowColor="#4EFFFFFF"
     android:outlineSpotShadowColor="#4EFFFFFF"
@@ -18,9 +18,17 @@
 
     <VideoView
         android:id="@+id/island_video_view"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
         android:layout_marginStart="8dp"
+        android:importantForAccessibility="no" />
+    <ImageView
+        android:id="@+id/island_art"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="8dp"
+        android:scaleType="fitCenter"
+        android:visibility="gone"
         android:importantForAccessibility="no" />
 
     <LinearLayout
@@ -30,7 +38,10 @@
         android:layout_weight="1"
         android:gravity="bottom"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:paddingStart="10dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
 
         <TextView
             android:id="@+id/island_connected_text"
@@ -45,7 +56,7 @@
             android:padding="0dp"
             android:text="@string/island_connected_text"
             android:textColor="#707072"
-            android:textSize="16sp" />
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/island_device_name"
@@ -60,7 +71,9 @@
             android:padding="0dp"
             android:text="AirPods Pro"
             android:textColor="@color/white"
-            android:textSize="24sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="16sp"
             tools:ignore="HardcodedText" />
     </LinearLayout>
 
@@ -74,8 +87,8 @@
         <ProgressBar
             android:id="@+id/island_battery_bg"
             style="@style/Widget.AppCompat.ProgressBar.Horizontal"
-            android:layout_width="84dp"
-            android:layout_height="84dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:layout_gravity="center"
             android:indeterminate="false"
             android:max="100"
@@ -85,8 +98,8 @@
         <ProgressBar
             android:id="@+id/island_battery_progress"
             style="@style/Widget.AppCompat.ProgressBar.Horizontal"
-            android:layout_width="84dp"
-            android:layout_height="84dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:layout_gravity="center"
             android:indeterminate="false"
             android:max="100"
@@ -102,14 +115,14 @@
             android:gravity="center"
             android:text="50%"
             android:textColor="#1ceb72"
-            android:textSize="16sp"
+            android:textSize="11sp"
             android:textStyle="bold"
             tools:ignore="HardcodedText" />
 
         <ImageButton
             android:id="@+id/island_action_button"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_gravity="center"
             android:translationX="-12dp"
             android:background="@drawable/ic_undo_button_bg"

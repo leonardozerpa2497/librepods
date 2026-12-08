@@ -50,6 +50,7 @@ import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -374,12 +375,22 @@ class IslandWindow(private val context: Context) {
         }
 
         val videoView = islandView.findViewById<VideoView>(R.id.island_video_view)
-        val videoUri = "android.resource://me.kavishdevar.librepods/${R.raw.island}".toUri()
-        videoView.setAudioFocusRequest(AudioManager.AUDIOFOCUS_NONE)
-        videoView.setVideoURI(videoUri)
-        videoView.setOnPreparedListener { mediaPlayer ->
-            mediaPlayer.isLooping = true
-            videoView.start()
+        // the bundled video shows AirPods Pro; other models get their own still artwork
+        val model = ServiceManager.getService()?.currentModel()
+        if (model != null && !model.name.startsWith("AirPods Pro")) {
+            videoView.visibility = View.GONE
+            islandView.findViewById<ImageView>(R.id.island_art).apply {
+                setImageResource(model.budsRes)
+                visibility = View.VISIBLE
+            }
+        } else {
+            val videoUri = "android.resource://me.kavishdevar.librepods/${R.raw.island}".toUri()
+            videoView.setAudioFocusRequest(AudioManager.AUDIOFOCUS_NONE)
+            videoView.setVideoURI(videoUri)
+            videoView.setOnPreparedListener { mediaPlayer ->
+                mediaPlayer.isLooping = true
+                videoView.start()
+            }
         }
 
         try {

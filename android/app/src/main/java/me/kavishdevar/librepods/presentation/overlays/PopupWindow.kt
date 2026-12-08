@@ -256,6 +256,10 @@ class PopupWindow(
                 ""
             }
         } ?: ""
+        // an item with no reading takes no room, so the rest stays centered
+        for (v in listOf(batteryLeftText, batteryRightText, batteryCaseText)) {
+            v.visibility = if (v.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        }
     }
 
     @SuppressLint("SetTextI18s")

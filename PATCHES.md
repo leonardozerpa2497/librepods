@@ -20,6 +20,7 @@ upstream lacks it. "On device" is filled after the test on the phone.
 | 13 | narrow the emphasized fonts | own, owner request 2026-12-08 | foldable layout | pending | never (owner taste) |
 | 14 | bump fork build number | own | identification | n/a | never |
 | 15 | connection popup shows the connected model's artwork; battery row spacing and bottom padding | own, owner request 2026-12-08 | foldable layout, UI | pending | upstream popup supports non-Pro models |
-| 16 | mark fork builds with a -fold.N version suffix | own | identification | pending | never (fork only) |
+| 16 | compact top notice; both notices use the saved model's artwork; popup battery row centered | own, owner request 2026-12-08 | UI | pending | upstream notices support non-Pro models |
+| 17 | mark fork builds with a -fold.N version suffix | own | identification | pending | never (fork only) |
 
 Rollback: `adb install -r <previous apk>` (same signing key keeps the app data).
