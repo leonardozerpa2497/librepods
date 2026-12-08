@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -156,7 +157,7 @@ fun StyledScaffold(
                         .fillMaxSize()
                         .hazeSource(hazeState)
                 ) {
-                    content()
+                    ReadableWidth(content)
                 }
             }
         }
@@ -286,10 +287,26 @@ fun StyledScaffold(
                             .hazeSource(hazeState)
                             .fillMaxSize()
                     ) {
-                        content()
+                        ReadableWidth(content)
                     }
                 }
             }
+        }
+    }
+}
+
+/** Widest a settings column gets; wider windows (unfolded phones, tablets) center it. */
+private val READABLE_MAX_WIDTH = 640.dp
+
+/**
+ * Keeps screen content at a readable width. On a phone-sized window it changes nothing; on an
+ * unfolded foldable or a tablet the rows no longer stretch edge to edge.
+ */
+@Composable
+private fun ReadableWidth(content: @Composable () -> Unit) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(modifier = Modifier.widthIn(max = READABLE_MAX_WIDTH).fillMaxSize()) {
+            content()
         }
     }
 }
