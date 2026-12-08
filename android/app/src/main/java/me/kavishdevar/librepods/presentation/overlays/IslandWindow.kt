@@ -171,7 +171,11 @@ class IslandWindow(private val context: Context) {
         else ServiceManager.getService()?.islandOpen = true
 
         val displayMetrics = Resources.getSystem().displayMetrics
-        val width = (displayMetrics.widthPixels * 0.95).toInt()
+        // a pill, not a banner: at most 300 dp wide, centered by the window gravity
+        val width = minOf(
+            (displayMetrics.widthPixels * 0.95).toInt(),
+            (300 * displayMetrics.density).toInt()
+        )
         screenHeight = displayMetrics.heightPixels
 
         val batteryList = ServiceManager.getService()?.getBattery()

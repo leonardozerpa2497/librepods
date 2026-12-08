@@ -69,14 +69,13 @@ class PopupWindow(
         height = WindowManager.LayoutParams.WRAP_CONTENT
         val displayMetrics = context.resources.displayMetrics
         val screenWidthDp = displayMetrics.widthPixels / displayMetrics.density
-        width = if (screenWidthDp >= 600) {
-            (400 * displayMetrics.density).toInt()
-        } else {
-            WindowManager.LayoutParams.MATCH_PARENT
-        }
+        // a compact card: never wider than 320 dp, with a little room on a narrow screen
+        width = (minOf(320f, screenWidthDp - 32f) * displayMetrics.density).toInt()
         type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         format = PixelFormat.TRANSLUCENT
         gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        // float a little above the gesture bar instead of sitting on the screen edge
+        y = (20 * displayMetrics.density).toInt()
         dimAmount = 0.3f
         flags = WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             WindowManager.LayoutParams.FLAG_FULLSCREEN or

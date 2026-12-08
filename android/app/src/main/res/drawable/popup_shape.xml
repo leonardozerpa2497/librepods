@@ -8,12 +8,12 @@
     </solid>
 
     <padding
-        android:bottom="56dp"
-        android:top="16dp">
+        android:bottom="10dp"
+        android:top="4dp">
     </padding>
 
     <corners
-        android:radius="56dp">
+        android:radius="36dp">
     </corners>
 
 </shape>
