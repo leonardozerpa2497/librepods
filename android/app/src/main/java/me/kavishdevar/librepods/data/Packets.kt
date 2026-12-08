@@ -173,17 +173,25 @@ class AirPodsNotifications {
         }
 
         fun setBatteryDirect(
-            leftLevel: Int,
+            leftLevel: Int?,
             leftCharging: Boolean,
-            rightLevel: Int,
+            rightLevel: Int?,
             rightCharging: Boolean,
-            caseLevel: Int,
+            caseLevel: Int?,
             caseCharging: Boolean
         ) {
-            first = Battery(BatteryComponent.LEFT, leftLevel, if (leftCharging) BatteryStatus.CHARGING else BatteryStatus.NOT_CHARGING)
-            second = Battery(BatteryComponent.RIGHT, rightLevel, if (rightCharging) BatteryStatus.CHARGING else BatteryStatus.NOT_CHARGING)
-            case = Battery(BatteryComponent.CASE, caseLevel, if (caseCharging) BatteryStatus.CHARGING else BatteryStatus.NOT_CHARGING)
+            first = direct(BatteryComponent.LEFT, first, leftLevel, leftCharging)
+            second = direct(BatteryComponent.RIGHT, second, rightLevel, rightCharging)
+            case = direct(BatteryComponent.CASE, case, caseLevel, caseCharging)
         }
+
+        /** A null or out-of-range level is unknown: keep the previous level, marked as not current. */
+        private fun direct(component: Int, previous: Battery, level: Int?, charging: Boolean): Battery =
+            if (level == null || level !in 0..100) {
+                Battery(component, previous.level, BatteryStatus.DISCONNECTED)
+            } else {
+                Battery(component, level, if (charging) BatteryStatus.CHARGING else BatteryStatus.NOT_CHARGING)
+            }
 
         fun setBattery(data: ByteArray) {
             if (data.size != 22) {

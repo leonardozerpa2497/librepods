@@ -73,6 +73,8 @@ import androidx.core.content.edit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -236,6 +238,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     lateinit var bleManager: BLEManager
 
+    private var reconnectJob: Job? = null
+
     companion object {
         init {
             System.loadLibrary("bluetooth_socket")
@@ -264,9 +268,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
             Log.d(TAG, "Device status changed")
             if (BluetoothConnectionManager.aacpSocket?.isConnected == true) return
-            val leftLevel = bleManager.getMostRecentStatus()?.leftBattery ?: 0
-            val rightLevel = bleManager.getMostRecentStatus()?.rightBattery ?: 0
-            val caseLevel = bleManager.getMostRecentStatus()?.caseBattery ?: 0
+            val leftLevel = bleManager.getMostRecentStatus()?.leftBattery
+            val rightLevel = bleManager.getMostRecentStatus()?.rightBattery
+            val caseLevel = bleManager.getMostRecentStatus()?.caseBattery
             val leftCharging = bleManager.getMostRecentStatus()?.isLeftCharging
             val rightCharging = bleManager.getMostRecentStatus()?.isRightCharging
             val caseCharging = bleManager.getMostRecentStatus()?.isCaseCharging
@@ -297,9 +301,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         ?: "AirPods"
                 )
                 if (BluetoothConnectionManager.aacpSocket?.isConnected == true) return
-                val leftLevel = bleManager.getMostRecentStatus()?.leftBattery ?: 0
-                val rightLevel = bleManager.getMostRecentStatus()?.rightBattery ?: 0
-                val caseLevel = bleManager.getMostRecentStatus()?.caseBattery ?: 0
+                val leftLevel = bleManager.getMostRecentStatus()?.leftBattery
+                val rightLevel = bleManager.getMostRecentStatus()?.rightBattery
+                val caseLevel = bleManager.getMostRecentStatus()?.caseBattery
                 val leftCharging = bleManager.getMostRecentStatus()?.isLeftCharging
                 val rightCharging = bleManager.getMostRecentStatus()?.isRightCharging
                 val caseCharging = bleManager.getMostRecentStatus()?.isCaseCharging
@@ -331,9 +335,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
         override fun onBatteryChanged(device: BLEManager.AirPodsStatus) {
             if (BluetoothConnectionManager.aacpSocket?.isConnected == true) return
-            val leftLevel = bleManager.getMostRecentStatus()?.leftBattery ?: 0
-            val rightLevel = bleManager.getMostRecentStatus()?.rightBattery ?: 0
-            val caseLevel = bleManager.getMostRecentStatus()?.caseBattery ?: 0
+            val leftLevel = bleManager.getMostRecentStatus()?.leftBattery
+            val rightLevel = bleManager.getMostRecentStatus()?.rightBattery
+            val caseLevel = bleManager.getMostRecentStatus()?.caseBattery
             val leftCharging = bleManager.getMostRecentStatus()?.isLeftCharging
             val rightCharging = bleManager.getMostRecentStatus()?.isRightCharging
             val caseCharging = bleManager.getMostRecentStatus()?.isCaseCharging
@@ -703,8 +707,10 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     updateNotificationContent(false)
                     aacpManager.disconnected()
                     // close the old sockets: if they are only dropped, the L2CAP channel can stay
-                    // busy and the next connection attempt fails
-                    closeSockets()
+                    // busy and the next connection attempt fails. A reader that ended has already
+                    // released its own socket, so a connected socket here belongs to a newer
+                    // connection and must be left alone.
+                    if (BluetoothConnectionManager.aacpSocket?.isConnected != true) closeSockets()
                 }
             }
         }
@@ -1362,6 +1368,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             try {
                 unregisterReceiver(a2dpConnectionStateReceiver)
                 Log.d("MediaController", "A2DP play-on-connect expired without a connection")
+                // the takeover did not complete: let a later play request try again
+                MediaController.pausedWhileTakingOver = false
             } catch (_: IllegalArgumentException) {}
         }, 15_000)
     }
@@ -2661,7 +2669,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     @SuppressLint("MissingPermission", "UnspecifiedRegisterReceiverFlag")
     fun connectToSocket(
-        adapter: BluetoothAdapter, device: BluetoothDevice, manual: Boolean = false
+        adapter: BluetoothAdapter, device: BluetoothDevice, manual: Boolean = false,
+        quiet: Boolean = false
     ) {
         if (BluetoothConnectionManager.aacpSocket != null && BluetoothConnectionManager.aacpSocket?.isConnected == true) return
         // a socket left over from a previous connection keeps the channel busy
@@ -2743,7 +2752,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         Log.d(
                             TAG, "<LogCollector:Complete:Failed> Socket not connected, ${e.message}"
                         )
-                        if (manual) {
+                        if (quiet) {
+                            Log.d(TAG, "quiet attempt failed: ${e.message}")
+                        } else if (manual) {
                             sendToast(
                                 "Couldn't connect to socket: ${e.localizedMessage}"
                             )
@@ -2757,7 +2768,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
             if (!socket.isConnected) {
                 Log.d(TAG, "<LogCollector:Complete:Failed> socket not connected")
-                if (manual) {
+                if (quiet) {
+                    Log.d(TAG, "quiet attempt timed out")
+                } else if (manual) {
                     sendToast(
                         "Couldn't connect to socket: timeout."
                     )
@@ -2830,6 +2843,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
                             } else if (bytesRead == -1) {
                                 Log.d("AirPodsService", "socket closed (bytesRead = -1)")
+                                releaseSocket(socket)
                                 sendBroadcast(Intent(AirPodsNotifications.AIRPODS_DISCONNECTED).apply {
                                     setPackage(packageName)
                                 })
@@ -2839,6 +2853,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         } catch (e: Exception) {
                             Log.w(TAG, "Error reading data, we have probably disconnected.")
                             e.printStackTrace()
+                            releaseSocket(socket)
                             sendBroadcast(Intent(AirPodsNotifications.AIRPODS_DISCONNECTED).apply {
                                 setPackage(packageName)
                             })
@@ -3134,6 +3149,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     @SuppressLint("MissingPermission")
     override fun onDestroy() {
+        reconnectJob?.cancel()
+        MediaController.cancelPendingChecks()
         clearPacketLogs()
         Log.d(TAG, "Service stopped is being destroyed for some reason!")
 
@@ -3214,7 +3231,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             it.address == macAddress
         }
         if (device != null) {
-            CoroutineScope(Dispatchers.IO).launch {
+            reconnectJob?.cancel()
+            reconnectJob = CoroutineScope(Dispatchers.IO).launch {
                 Log.d(TAG, "connecting to $macAddress")
                 val target = device ?: return@launch
                 // connect audio first: it brings up the Bluetooth link the AACP socket needs, which
@@ -3222,13 +3240,26 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 connectAudio(this@AirPodsService, target)
                 for (attempt in 1..RECONNECT_ATTEMPTS) {
                     delay(RECONNECT_DELAY_MS * attempt)
-                    if (BluetoothConnectionManager.aacpSocket?.isConnected == true) break
+                    if (!isActive || BluetoothConnectionManager.aacpSocket?.isConnected == true) break
                     Log.d(TAG, "socket connection attempt $attempt of $RECONNECT_ATTEMPTS")
                     // only the last attempt reports the error to the user
-                    connectToSocket(bluetoothAdapter, target, manual = attempt == RECONNECT_ATTEMPTS)
+                    connectToSocket(
+                        bluetoothAdapter, target, manual = true,
+                        quiet = attempt < RECONNECT_ATTEMPTS
+                    )
                 }
             }
         }
+    }
+
+    /** Closes a reader's own socket; clears the shared references only if they still point at it. */
+    private fun releaseSocket(socket: BluetoothSocket) {
+        try {
+            socket.close()
+        } catch (e: Exception) {
+            Log.w(TAG, "error closing socket: ${e.message}")
+        }
+        if (BluetoothConnectionManager.aacpSocket === socket) closeSockets()
     }
 
     private fun closeSockets() {

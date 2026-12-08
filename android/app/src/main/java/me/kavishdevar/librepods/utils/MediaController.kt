@@ -52,6 +52,11 @@ object MediaController {
             cb.onPlaybackConfigChanged(audioManager.activePlaybackConfigurations.toMutableList())
         }
     }
+    /** Drops the delayed playback re-check, for when the service goes away. */
+    fun cancelPendingChecks() {
+        handler.removeCallbacks(trailingPlaybackCheck)
+    }
+
     private lateinit var preferenceChangeListener: SharedPreferences.OnSharedPreferenceChangeListener
 
     var pausedWhileTakingOver = false
