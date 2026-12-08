@@ -74,8 +74,6 @@ class PopupWindow(
         type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         format = PixelFormat.TRANSLUCENT
         gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-        // float a little above the gesture bar instead of sitting on the screen edge
-        y = (20 * displayMetrics.density).toInt()
         dimAmount = 0.3f
         flags = WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             WindowManager.LayoutParams.FLAG_FULLSCREEN or
@@ -90,7 +88,8 @@ class PopupWindow(
         val layoutInflater = context.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
         mView = layoutInflater.inflate(R.layout.popup_window, null)
         mParams.x = 0
-        mParams.y = 0
+        // float above the bottom edge and the gesture bar instead of sitting on them
+        mParams.y = (28 * context.resources.displayMetrics.density).toInt()
 
         mView.setOnClickListener {
             close()

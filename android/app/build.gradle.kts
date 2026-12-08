@@ -87,7 +87,7 @@ android {
             dimension = "env"
             buildConfigField("Boolean", "PLAY_BUILD", "false")
             // personal fork build; the number is the count of this fork's releases
-            versionNameSuffix = "-fold.5"
+            versionNameSuffix = "-fold.6"
         }
         create("play") {
             dimension = "env"

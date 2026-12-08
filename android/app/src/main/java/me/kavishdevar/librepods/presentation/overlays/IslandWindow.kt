@@ -246,6 +246,9 @@ class IslandWindow(private val context: Context) {
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.WRAP_CONTENT
         )
+        // room around the pill: a gap under the status bar, and space so its bottom is not clipped
+        val gap = (displayMetrics.density * 12).toInt()
+        containerParams.setMargins(gap / 2, gap, gap / 2, gap)
 
         containerView.addView(islandView, containerParams)
 
