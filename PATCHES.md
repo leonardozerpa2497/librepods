@@ -12,6 +12,8 @@ upstream lacks it. "On device" is filled after the test on the phone.
 | 5 | treat untyped media as media; take over on unknown state only when worn | miner7222 0aed1dec (upstream PR 820) | Mac to phone switch | pending | PR 820 merged |
 | 6 | fix battery shown as 127% and make reconnections more reliable | marcoilla ee8fa21d (ported; AACP last-known-level hunk dropped, helper not in v1.0.4) | battery, disconnections | pending | upstream issue 614 fixed |
 | 7 | do not ship Xposed module files | own (upstream issue 970) | unrooted hygiene | pending | issue 970 fixed |
-| 8 | mark fork builds with a -fold.N version suffix | own | identification | pending | never (fork only) |
+| 8 | docs: fork patch ledger | own | bookkeeping | n/a | never (fork only) |
+| 9 | port the unknown-state takeover check to this base (status read once, media only, no status = refuse) | own, completes row 5 | Mac to phone switch | pending | PR 820 merged |
+| 10 | mark fork builds with a -fold.N version suffix | own | identification | pending | never (fork only) |
 
 Rollback: `adb install -r <previous apk>` (same signing key keeps the app data).

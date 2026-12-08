@@ -2580,14 +2580,16 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             return
         }
 
-        val shouldTakeOver = when (bleManager.getMostRecentStatus()?.connectionState) {
+        val recentStatus = bleManager.getMostRecentStatus()
+        val shouldTakeOver = when (recentStatus?.connectionState) {
             "Disconnected" -> config.takeoverWhenDisconnected
             "Idle" -> config.takeoverWhenIdle
             "Music" -> config.takeoverWhenMusic
             "Call" -> config.takeoverWhenCall
             "Ringing" -> config.takeoverWhenCall
             "Hanging Up" -> config.takeoverWhenCall
-            else -> config.takeoverWhenMusic && UnknownStateTakeoverPolicy.allows(
+            // unknown state: only for media, only with a status to judge by (no status keeps the old refusal)
+            else -> recentStatus != null && takingOverFor == "music" && config.takeoverWhenMusic && UnknownStateTakeoverPolicy.allows(
                 recentStatus.lastSeen, System.currentTimeMillis(),
                 recentStatus.isLeftInEar, recentStatus.isRightInEar
             ) {
