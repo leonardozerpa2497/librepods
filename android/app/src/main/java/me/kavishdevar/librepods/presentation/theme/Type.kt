@@ -130,14 +130,14 @@ val displayEmphasized = robotoFlex(
     wght = 1000f,
     slnt = -2f,
     grad = 150f,
-    wdth = 150f,
+    wdth = 110f,
 )
 
 val body = robotoFlex()
 
 val bodyEmphasized = robotoFlex(
     wght = 600f,
-    wdth = 130f,
+    wdth = 105f,
     grad = 75f,
 )
 
@@ -148,7 +148,7 @@ val label = robotoFlex(
 
 val labelEmphasized = robotoFlex(
     wght = 600f,
-    wdth = 140f,
+    wdth = 105f,
     grad = 75f
 )
 
