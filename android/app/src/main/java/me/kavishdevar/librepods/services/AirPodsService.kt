@@ -240,6 +240,10 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         init {
             System.loadLibrary("bluetooth_socket")
         }
+
+        /** Manual reconnect: socket attempts after connecting audio, and the base delay between them. */
+        private const val RECONNECT_ATTEMPTS = 3
+        private const val RECONNECT_DELAY_MS = 1000L
     }
 
     private val bleStatusListener = object : BLEManager.AirPodsStatusListener {
@@ -698,8 +702,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     popupShown = false
                     updateNotificationContent(false)
                     aacpManager.disconnected()
-                    BluetoothConnectionManager.aacpSocket = null
-                    BluetoothConnectionManager.attSocket = null
+                    // close the old sockets: if they are only dropped, the L2CAP channel can stay
+                    // busy and the next connection attempt fails
+                    closeSockets()
                 }
             }
         }
@@ -2657,6 +2662,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         adapter: BluetoothAdapter, device: BluetoothDevice, manual: Boolean = false
     ) {
         if (BluetoothConnectionManager.aacpSocket != null && BluetoothConnectionManager.aacpSocket?.isConnected == true) return
+        // a socket left over from a previous connection keeps the channel busy
+        if (BluetoothConnectionManager.aacpSocket != null) closeSockets()
         Log.d(TAG, "<LogCollector:Start> Connecting to socket")
         val uuid: ParcelUuid = ParcelUuid.fromString("74ec2172-0bad-4d01-8f77-997b2be0722a")
 //        if (!isConnectedLocally) {
@@ -3207,10 +3214,34 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         if (device != null) {
             CoroutineScope(Dispatchers.IO).launch {
                 Log.d(TAG, "connecting to $macAddress")
-                connectToSocket(bluetoothAdapter, device!!, manual = true)
-                connectAudio(this@AirPodsService, device!!)
+                val target = device ?: return@launch
+                // connect audio first: it brings up the Bluetooth link the AACP socket needs, which
+                // is often not ready yet right after the AirPods come back in range
+                connectAudio(this@AirPodsService, target)
+                for (attempt in 1..RECONNECT_ATTEMPTS) {
+                    delay(RECONNECT_DELAY_MS * attempt)
+                    if (BluetoothConnectionManager.aacpSocket?.isConnected == true) break
+                    Log.d(TAG, "socket connection attempt $attempt of $RECONNECT_ATTEMPTS")
+                    // only the last attempt reports the error to the user
+                    connectToSocket(bluetoothAdapter, target, manual = attempt == RECONNECT_ATTEMPTS)
+                }
             }
         }
+    }
+
+    private fun closeSockets() {
+        try {
+            BluetoothConnectionManager.aacpSocket?.close()
+        } catch (e: Exception) {
+            Log.w(TAG, "error closing aacp socket: ${e.message}")
+        }
+        try {
+            BluetoothConnectionManager.attSocket?.close()
+        } catch (e: Exception) {
+            Log.w(TAG, "error closing att socket: ${e.message}")
+        }
+        BluetoothConnectionManager.aacpSocket = null
+        BluetoothConnectionManager.attSocket = null
     }
 }
 
