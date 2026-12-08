@@ -15,6 +15,7 @@ upstream lacks it. "On device" is filled after the test on the phone.
 | 8 | docs: fork patch ledger | own | bookkeeping | n/a | never (fork only) |
 | 9 | port the unknown-state takeover check to this base (status read once, media only, no status = refuse) | own, completes row 5 | Mac to phone switch | pending | PR 820 merged |
 | 10 | review fixes for rows 3, 4 and 6 (reader releases its own socket, one cancellable reconnect job, quiet intermediate attempts, takeover expiry clears its flag, unknown battery keeps the last level) | own, from the independent review | disconnections, battery | pending | with rows 3, 4, 6 |
-| 11 | mark fork builds with a -fold.N version suffix | own | identification | pending | never (fork only) |
+| 11 | add JUnit so the cherry-picked unit tests run | own (same line as miner7222) | verification | n/a | with row 5 |
+| 12 | mark fork builds with a -fold.N version suffix | own | identification | pending | never (fork only) |
 
 Rollback: `adb install -r <previous apk>` (same signing key keeps the app data).

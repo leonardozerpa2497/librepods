@@ -153,6 +153,7 @@ dependencies {
     implementation(libs.backdrop)
 //    implementation(libs.hilt)
 //    implementation(libs.hilt.compiler)
+    testImplementation(libs.junit)
     compileOnly(libs.libxposed.api)
     implementation(libs.libxposed.service)
     implementation(libs.play.review)
