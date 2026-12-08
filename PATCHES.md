@@ -1,0 +1,17 @@
+# Fork patch ledger (branch `fold/main`, base upstream `v1.0.4`)
+
+Personal build for one unrooted Galaxy Z Fold8 Ultra (One UI 9) with AirPods 4 ANC. A patch stays only while
+upstream lacks it. "On device" is filled after the test on the phone.
+
+| # | Commit subject | Source | Serves | On device | Retire when |
+|---|---|---|---|---|---|
+| 1 | fix crash when the activity is destroyed before the service is bound | marcoilla c761948e | stability | pending | upstream fixes the crash |
+| 2 | allow Galaxy S26 on One UI 9 without root (Samsung socket creation, fd=-1) | miner7222 a6be5702 (upstream PR 744) | disconnections on Samsung | pending | PR 744 merged |
+| 3 | Resume media after a takeover | miner7222 1675826d (upstream PR 792) | Mac to phone switch | pending | PR 792 merged |
+| 4 | Re-check playback after a debounced callback burst | miner7222 dc0a4064 (upstream PR 790) | Mac to phone switch | pending | PR 790 merged |
+| 5 | treat untyped media as media; take over on unknown state only when worn | miner7222 0aed1dec (upstream PR 820) | Mac to phone switch | pending | PR 820 merged |
+| 6 | fix battery shown as 127% and make reconnections more reliable | marcoilla ee8fa21d (ported; AACP last-known-level hunk dropped, helper not in v1.0.4) | battery, disconnections | pending | upstream issue 614 fixed |
+| 7 | do not ship Xposed module files | own (upstream issue 970) | unrooted hygiene | pending | issue 970 fixed |
+| 8 | mark fork builds with a -fold.N version suffix | own | identification | pending | never (fork only) |
+
+Rollback: `adb install -r <previous apk>` (same signing key keeps the app data).
